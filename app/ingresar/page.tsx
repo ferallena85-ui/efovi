@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import {LoginForm} from "./login-form";
+export const metadata:Metadata={title:"Ingresar | EFOVI",description:"Ingresá a tu cuenta de EFOVI."};
+export default async function LoginPage({searchParams}:{searchParams:Promise<{enroll?:string|string[];next?:string|string[]}>}){const params=await searchParams;const raw=params.enroll;const rawNext=params.next;const enroll=Array.isArray(raw)?raw[0]:raw;const requestedNext=Array.isArray(rawNext)?rawNext[0]:rawNext;const next=requestedNext?.startsWith("/")&&!requestedNext.startsWith("//")?requestedNext:undefined;return <main className="grid min-h-[75vh] place-items-center bg-[#fbf9ff] px-4 py-14"><LoginForm enroll={enroll} next={next}/></main>}

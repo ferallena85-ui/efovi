@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
+.admin-nav-link {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .75rem;
+  border-radius: .75rem;
+  padding: .65rem .85rem;
+  font-size: .875rem;
+  font-weight: 750;
+  transition: background-color .2s ease, color .2s ease;
+}
+.admin-nav-link:hover { background: rgba(255,255,255,.12); color: white; }
+
+@utility checkout-input {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.75rem;
+  border: 1px solid #ddd6fe;
+  background: white;
+  padding: 0.75rem 0.875rem;
+  color: #2e1065;
+  outline: none;
+}
+
+@utility checkout-input {
+  &:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgb(221 214 254 / 0.8);
+  }
+}
+
 :root {
   --background: #fbf8ff;
   --foreground: #1d1230;
@@ -30,6 +61,12 @@ html {
 summary::-webkit-details-marker {
   display: none;
 }
+
+.course-filter-scroll { scrollbar-width: none; }
+.course-filter-scroll::-webkit-scrollbar { display: none; }
+.teacher-filter-scroll { scrollbar-width: none; }
+.teacher-filter-scroll::-webkit-scrollbar { display: none; }
+
 
 .efovi-slide {
   animation: efovi-slide 18s infinite;

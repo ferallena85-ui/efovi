@@ -1,0 +1,7 @@
+-- Protección de filas exclusivas. Los catálogos públicos se sirven desde el servidor.
+drop policy if exists "Public reads published resources" on public.cms_resources;
+create policy "Public reads free published resources" on public.cms_resources for select using (status='published' and visible and deleted_at is null and access_level='free');
+create policy "Members read published resources" on public.cms_resources for select to authenticated using (status='published' and visible and deleted_at is null and (access_level='free' or exists(select 1 from public.membership_subscriptions m where m.user_id=auth.uid() and m.status='active' and m.plan_code in ('efovi','membership_courses','membership_complete') and (m.expires_at is null or m.expires_at>now()))));
+drop policy if exists "Public read published parasha" on public.cms_parasha;
+create policy "Public reads free published parasha" on public.cms_parasha for select using(status='published' and deleted_at is null and access_level='free');
+create policy "Members read published parasha" on public.cms_parasha for select to authenticated using(status='published' and deleted_at is null and (access_level='free' or exists(select 1 from public.membership_subscriptions m where m.user_id=auth.uid() and m.status='active' and m.plan_code in ('efovi','membership_courses','membership_complete') and (m.expires_at is null or m.expires_at>now()))));

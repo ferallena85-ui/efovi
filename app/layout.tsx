@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ScrollToTop } from "./components/scroll-to-top";
+import { SiteHeader } from "./components/site-header";
 import "./globals.css";
+import { getSiteUrl } from "./lib/site-url";
+import { getSiteNavigation } from "./lib/site-cms";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(getSiteUrl()),
   title: "EFOVI | Escuela de Formación para la Vida",
   description:
     "Academia virtual para formación integral, desarrollo personal, espiritualidad y educación de calidad.",
@@ -41,17 +43,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const navigation = await getSiteNavigation();
   return (
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ScrollToTop />
+        <SiteHeader navigation={navigation} />
+        {children}
+      </body>
     </html>
   );
 }
