@@ -1,0 +1,21 @@
+import { randomUUID } from "node:crypto";
+import { authenticatedStudent } from "../../lib/student-auth";
+import { adminCms } from "../../lib/supabase-cms";
+import { getActiveMembership, getMembershipSettings } from "../../lib/membership";
+
+const siteUrl=()=>process.env.NEXT_PUBLIC_SITE_URL||"https://efovi.vercel.app";
+async function mp(path:string,init?:RequestInit){const token=process.env.MERCADOPAGO_ACCESS_TOKEN;if(!token||token==="[SENSITIVE]")throw new Error("Mercado Pago no está configurado.");const response=await fetch(`https://api.mercadopago.com${path}`,{...init,headers:{authorization:`Bearer ${token}`,"content-type":"application/json",...(init?.headers||{})},cache:"no-store"});const body=await response.json().catch(()=>({}));if(!response.ok){console.error("[membership:mercadopago]",{path,status:response.status,message:body?.message,code:body?.error,requestId:response.headers.get("x-request-id")});throw new Error("Mercado Pago no pudo iniciar la suscripción.");}return body;}
+
+export async function GET(request:Request){const user=await authenticatedStudent(request);const settings=await getMembershipSettings();if(!user)return Response.json({settings,membership:null});const membership=await getActiveMembership(user.id);const history=await adminCms().from("payments").select("id,amount,currency,status,approved_at,created_at").eq("user_id",user.id).not("membership_id","is",null).order("created_at",{ascending:false});return Response.json({settings,membership,history:history.data??[]});}
+
+export async function POST(request:Request){
+ const user=await authenticatedStudent(request);if(!user)return Response.json({error:"Iniciá sesión para contratar la membresía."},{status:401});
+ const existing=await getActiveMembership(user.id);if(existing&&existing.plan_code!=="free")return Response.json({active:true});
+ const settings=await getMembershipSettings();if(!settings.active)return Response.json({error:"La membresía no está disponible temporalmente."},{status:409});
+ const externalReference=`membership_${user.id}_${randomUUID()}`;const db=adminCms();
+ const inserted=await db.from("membership_subscriptions").insert({user_id:user.id,plan_code:"efovi",status:"pending",provider:"mercadopago",plan_price_amount:settings.price_amount,currency:settings.currency,external_reference:externalReference,provider_status:"pending"}).select("id").single();
+ if(inserted.error)return Response.json({error:inserted.error.message},{status:503});
+ try{const subscription=await mp("/preapproval",{method:"POST",headers:{"X-Idempotency-Key":inserted.data.id},body:JSON.stringify({reason:settings.name,external_reference:externalReference,payer_email:user.email,back_url:`${siteUrl()}/membresia?resultado=pendiente`,status:"pending",auto_recurring:{frequency:1,frequency_type:"months",transaction_amount:settings.price_amount,currency_id:settings.currency}})});const update=await db.from("membership_subscriptions").update({provider_subscription_id:String(subscription.id),provider_status:String(subscription.status??"pending"),next_payment_at:subscription.next_payment_date??null,metadata:{init_point:subscription.init_point??null}}).eq("id",inserted.data.id);if(update.error)throw update.error;return Response.json({checkoutUrl:subscription.init_point});}catch(error){await db.from("membership_subscriptions").update({status:"cancelled",provider_status:"creation_failed",cancelled_at:new Date().toISOString()}).eq("id",inserted.data.id);return Response.json({error:error instanceof Error?error.message:"No pudimos iniciar la membresía."},{status:502});}
+}
+
+export async function DELETE(request:Request){const user=await authenticatedStudent(request);if(!user)return Response.json({error:"No autorizado"},{status:401});const membership=await getActiveMembership(user.id);if(!membership?.provider_subscription_id)return Response.json({error:"No hay una suscripción administrable."},{status:404});await mp(`/preapproval/${encodeURIComponent(membership.provider_subscription_id)}`,{method:"PUT",body:JSON.stringify({status:"cancelled"})});await adminCms().from("membership_subscriptions").update({status:"cancelled",provider_status:"cancelled",cancelled_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",membership.id).eq("user_id",user.id);return Response.json({ok:true});}

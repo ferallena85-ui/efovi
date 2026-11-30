@@ -1,0 +1,403 @@
+import { therapists, type Therapist } from "../terapeutas/therapists-data";
+import type { EventAccessType, EventLifecycle, EventStatusMode } from "../lib/event-lifecycle";
+
+export type LiveEventAccessType = "free" | "members" | "career";
+export type LiveEventIncludedPlan =
+  | "membership_courses"
+  | "membership_complete"
+  | null;
+
+export type LiveEvent = {
+  id: string;
+  slug: string;
+  title: string;
+  date: string;
+  time: string;
+  teacherId: string;
+  description: string;
+  duration: string;
+  modality: "Online en vivo";
+  accessType: LiveEventAccessType;
+  includedPlan: LiveEventIncludedPlan;
+  nonMemberPrice: number;
+  currency: "USD";
+  isFree: boolean;
+  accessLabel: string;
+  badge: string;
+  image: string;
+  actionLabel: string;
+  meetingUrl: string | null;
+  isRegistered: boolean;
+  statusMode: EventStatusMode;
+  startsAt: string;
+  endsAt: string;
+  hasRecording: boolean;
+  recordingDuration?: string;
+  recordingAvailableFrom?: string;
+  recordingAvailableUntil?: string;
+  onDemandAccessType: EventAccessType;
+  recordingProgress?: number;
+};
+
+export type LiveEventWithTeacher = LiveEvent & { teacher: Therapist };
+
+export const liveEvents: LiveEvent[] = [
+  {
+    id: "live-001",
+    slug: "volver-a-vos-autoconocimiento",
+    title: "Volver a vos: una introducción al autoconocimiento",
+    date: "3 de septiembre de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-003",
+    description:
+      "Un encuentro introductorio para detenernos, observar cómo estamos viviendo y comenzar a reconocer pensamientos, emociones y decisiones que muchas veces funcionan de manera automática.",
+    duration: "60 minutos",
+    modality: "Online en vivo",
+    accessType: "free",
+    includedPlan: null,
+    nonMemberPrice: 0,
+    currency: "USD",
+    isFree: true,
+    accessLabel: "GRATIS",
+    badge: "Abierto a toda la comunidad",
+    image: "/terapeutas/carolina-mendez.png",
+    actionLabel: "Quiero participar",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-09-03T20:00:00-03:00",
+    endsAt: "2026-09-03T21:00:00-03:00",
+    hasRecording: true,
+    recordingDuration: "58 min",
+    recordingAvailableFrom: "2026-09-04T10:00:00-03:00",
+    recordingAvailableUntil: "2026-09-11T23:59:59-03:00",
+    onDemandAccessType: "free",
+  },
+  {
+    id: "live-002",
+    slug: "proposito-construir-mi-vida",
+    title: "Propósito: ¿qué quiero construir con mi vida?",
+    date: "10 de septiembre de 2026",
+    time: "19:30 hs",
+    teacherId: "therapist-010",
+    description:
+      "Una conversación para explorar el sentido, los deseos, las decisiones y aquellas preguntas que pueden ayudarnos a construir una vida con mayor dirección y coherencia.",
+    duration: "75 minutos",
+    modality: "Online en vivo",
+    accessType: "free",
+    includedPlan: null,
+    nonMemberPrice: 0,
+    currency: "USD",
+    isFree: true,
+    accessLabel: "GRATIS",
+    badge: "Abierto a toda la comunidad",
+    image: "/terapeutas/sebastian-romero.png",
+    actionLabel: "Participar gratis",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-09-10T19:30:00-03:00",
+    endsAt: "2026-09-10T20:45:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 10 min",
+    recordingAvailableFrom: "2026-09-11T10:00:00-03:00",
+    onDemandAccessType: "free",
+  },
+  {
+    id: "live-003",
+    slug: "pensamientos-y-emociones",
+    title: "Pensamientos y emociones: aprender a responder de otra manera",
+    date: "17 de septiembre de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-001",
+    description:
+      "Un espacio práctico para comprender la relación entre pensamiento, emoción y conducta e incorporar herramientas de observación que puedan aplicarse en situaciones cotidianas.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "members",
+    includedPlan: "membership_courses",
+    nonMemberPrice: 8,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "MEMBRESÍA CURSOS",
+    badge: "Incluido en tu membresía",
+    image: "/terapeutas/laura-benitez.png",
+    actionLabel: "Reservar mi lugar",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-09-17T20:00:00-03:00",
+    endsAt: "2026-09-17T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 24 min",
+    recordingAvailableFrom: "2026-09-18T10:00:00-03:00",
+    onDemandAccessType: "membership_courses",
+  },
+  {
+    id: "live-004",
+    slug: "el-arte-de-escuchar",
+    title: "El arte de escuchar: vínculos que también pueden transformarnos",
+    date: "24 de septiembre de 2026",
+    time: "19:30 hs",
+    teacherId: "therapist-008",
+    description:
+      "Un encuentro para explorar cómo escuchamos, cómo comunicamos nuestras necesidades y cómo construir vínculos más conscientes sin perder nuestra propia identidad.",
+    duration: "75 minutos",
+    modality: "Online en vivo",
+    accessType: "members",
+    includedPlan: "membership_courses",
+    nonMemberPrice: 10,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "MEMBRESÍA CURSOS",
+    badge: "Incluido en tu membresía",
+    image: "/terapeutas/andres-molina.png",
+    actionLabel: "Reservar mi lugar",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-09-24T19:30:00-03:00",
+    endsAt: "2026-09-24T20:45:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 12 min",
+    recordingAvailableFrom: "2026-09-25T10:00:00-03:00",
+    onDemandAccessType: "membership_courses",
+  },
+  {
+    id: "live-005",
+    slug: "sentido-y-trascendencia",
+    title: "La persona frente al sentido y la trascendencia",
+    date: "1 de octubre de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-002",
+    description:
+      "Una clase especial para profundizar en las preguntas fundamentales sobre sentido, libertad, responsabilidad, espiritualidad y construcción de una vida consciente.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "career",
+    includedPlan: "membership_complete",
+    nonMemberPrice: 15,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "CARRERA",
+    badge: "Incluido para miembros de Membresía Completa",
+    image: "/terapeutas/martin-salvatierra.png",
+    actionLabel: "Reservar mi lugar",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-10-01T20:00:00-03:00",
+    endsAt: "2026-10-01T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 27 min",
+    recordingAvailableFrom: "2026-10-02T10:00:00-03:00",
+    onDemandAccessType: "membership_complete",
+  },
+  {
+    id: "live-006",
+    slug: "acompanar-procesos-de-crecimiento",
+    title: "Herramientas para acompañar procesos de crecimiento",
+    date: "8 de octubre de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-007",
+    description:
+      "Encuentro formativo orientado a desarrollar escucha, presencia, formulación de preguntas, límites éticos y criterios de derivación en espacios de facilitación y crecimiento personal.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "career",
+    includedPlan: "membership_complete",
+    nonMemberPrice: 18,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "CARRERA",
+    badge: "Incluido para miembros de Membresía Completa",
+    image: "/terapeutas/mariana-lopez.png",
+    actionLabel: "Reservar mi lugar",
+    meetingUrl: null,
+    isRegistered: false,
+    statusMode: "automatic",
+    startsAt: "2026-10-08T20:00:00-03:00",
+    endsAt: "2026-10-08T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 26 min",
+    recordingAvailableFrom: "2026-10-09T10:00:00-03:00",
+    onDemandAccessType: "career",
+  },
+  {
+    id: "live-007",
+    slug: "primeros-pasos-autoconocimiento",
+    title: "Primeros pasos en el autoconocimiento",
+    date: "14 de julio de 2026",
+    time: "19:00 hs",
+    teacherId: "therapist-003",
+    description: "Una introducción práctica para observar pensamientos, emociones y decisiones cotidianas con mayor conciencia.",
+    duration: "70 minutos",
+    modality: "Online en vivo",
+    accessType: "free",
+    includedPlan: null,
+    nonMemberPrice: 0,
+    currency: "USD",
+    isFree: true,
+    accessLabel: "GRATIS",
+    badge: "Grabación gratuita",
+    image: "/terapeutas/carolina-mendez.png",
+    actionLabel: "Ver grabación",
+    meetingUrl: null,
+    isRegistered: true,
+    statusMode: "on-demand",
+    startsAt: "2026-07-14T19:00:00-03:00",
+    endsAt: "2026-07-14T20:10:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 05 min",
+    recordingAvailableFrom: "2026-07-15T10:00:00-03:00",
+    onDemandAccessType: "free",
+    recordingProgress: 0,
+  },
+  {
+    id: "live-008",
+    slug: "emociones-en-la-vida-cotidiana",
+    title: "Emociones en la vida cotidiana",
+    date: "22 de julio de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-001",
+    description: "Herramientas para comprender lo que sentimos y responder con mayor claridad en situaciones cotidianas.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "members",
+    includedPlan: "membership_courses",
+    nonMemberPrice: 8,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "MEMBRESÍA CURSOS",
+    badge: "Incluido en tu membresía",
+    image: "/terapeutas/laura-benitez.png",
+    actionLabel: "Ver grabación",
+    meetingUrl: null,
+    isRegistered: true,
+    statusMode: "on-demand",
+    startsAt: "2026-07-22T20:00:00-03:00",
+    endsAt: "2026-07-22T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 24 min",
+    recordingAvailableFrom: "2026-07-23T10:00:00-03:00",
+    onDemandAccessType: "membership_courses",
+    recordingProgress: 35,
+  },
+  {
+    id: "live-009",
+    slug: "sentido-libertad-y-responsabilidad",
+    title: "Sentido, libertad y responsabilidad",
+    date: "30 de julio de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-002",
+    description: "Una clase especial para profundizar en las preguntas que orientan nuestras elecciones y nuestro propósito.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "members",
+    includedPlan: "membership_complete",
+    nonMemberPrice: 12,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "MEMBRESÍA COMPLETA",
+    badge: "Incluido en tu membresía",
+    image: "/terapeutas/martin-salvatierra.png",
+    actionLabel: "Ver grabación",
+    meetingUrl: null,
+    isRegistered: true,
+    statusMode: "on-demand",
+    startsAt: "2026-07-30T20:00:00-03:00",
+    endsAt: "2026-07-30T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 27 min",
+    recordingAvailableFrom: "2026-07-31T10:00:00-03:00",
+    onDemandAccessType: "membership_complete",
+    recordingProgress: 0,
+  },
+  {
+    id: "live-010",
+    slug: "etica-del-acompanamiento",
+    title: "Ética del acompañamiento",
+    date: "7 de agosto de 2026",
+    time: "20:00 hs",
+    teacherId: "therapist-007",
+    description: "Criterios, límites y responsabilidades para acompañar procesos de crecimiento desde una mirada integral.",
+    duration: "90 minutos",
+    modality: "Online en vivo",
+    accessType: "career",
+    includedPlan: "membership_complete",
+    nonMemberPrice: 15,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "CARRERA",
+    badge: "Exclusivo para alumnos habilitados",
+    image: "/terapeutas/mariana-lopez.png",
+    actionLabel: "Ver grabación",
+    meetingUrl: null,
+    isRegistered: true,
+    statusMode: "on-demand",
+    startsAt: "2026-08-07T20:00:00-03:00",
+    endsAt: "2026-08-07T21:30:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 22 min",
+    recordingAvailableFrom: "2026-08-08T10:00:00-03:00",
+    onDemandAccessType: "career",
+    recordingProgress: 12,
+  },
+  {
+    id: "live-011",
+    slug: "conversaciones-que-transforman",
+    title: "Conversaciones que transforman",
+    date: "15 de agosto de 2026",
+    time: "19:30 hs",
+    teacherId: "therapist-008",
+    description: "Un encuentro práctico sobre escucha, preguntas y comunicación consciente disponible por compra individual.",
+    duration: "75 minutos",
+    modality: "Online en vivo",
+    accessType: "members",
+    includedPlan: null,
+    nonMemberPrice: 7,
+    currency: "USD",
+    isFree: false,
+    accessLabel: "COMPRA INDIVIDUAL",
+    badge: "Acceso adquirido",
+    image: "/terapeutas/andres-molina.png",
+    actionLabel: "Ver grabación",
+    meetingUrl: null,
+    isRegistered: true,
+    statusMode: "on-demand",
+    startsAt: "2026-08-15T19:30:00-03:00",
+    endsAt: "2026-08-15T20:45:00-03:00",
+    hasRecording: true,
+    recordingDuration: "1 h 08 min",
+    recordingAvailableFrom: "2026-08-16T10:00:00-03:00",
+    onDemandAccessType: "individual_purchase",
+    recordingProgress: 48,
+  },
+];
+
+export function getLiveEventsWithTeachers(): LiveEventWithTeacher[] {
+  return liveEvents.map((event) => {
+    const teacher = therapists.find((item) => item.id === event.teacherId);
+    if (!teacher) throw new Error(`Docente no encontrado: ${event.teacherId}`);
+    return { ...event, teacher };
+  });
+}
+
+export function getLiveEventBySlug(slug: string) {
+  return getLiveEventsWithTeachers().find((event) => event.slug === slug);
+}
+
+export function getLiveEventLifecycle(event: LiveEvent): EventLifecycle {
+  return {
+    statusMode: event.statusMode,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
+    hasRecording: event.hasRecording,
+    recordingDuration: event.recordingDuration,
+    recordingAvailableFrom: event.recordingAvailableFrom,
+    recordingAvailableUntil: event.recordingAvailableUntil,
+    accessType: event.onDemandAccessType,
+    individualPrice: event.nonMemberPrice,
+    currency: event.currency,
+  };
+}

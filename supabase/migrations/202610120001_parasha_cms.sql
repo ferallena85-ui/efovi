@@ -1,0 +1,19 @@
+begin;
+create extension if not exists pgcrypto;
+create table if not exists public.cms_parasha_categories(id uuid primary key default gen_random_uuid(),slug text not null unique check(slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'),name text not null,active boolean not null default true,display_order integer not null default 0,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.cms_parasha_settings(id boolean primary key default true check(id),eyebrow text not null default 'PARASHÁ EFOVI',title text not null default 'Parashá',subtitle text not null default '',description text not null default 'Una lectura semanal para profundizar, reflexionar y crecer.',index_title text not null default 'Parashá de la semana',all_label text not null default 'Todas las parashá',index_visible boolean not null default true,catalog_visible boolean not null default true,max_items integer not null default 24 check(max_items between 1 and 100),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.cms_parasha(id uuid primary key default gen_random_uuid(),slug text not null unique check(slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'),title text not null,status text not null default 'draft' check(status in('draft','published')),display_order integer not null default 0,published_at date,category text references public.cms_parasha_categories(slug) on update cascade on delete set null,card_image_url text,card_image_path text,card_image_alt text not null default '',short_description text not null default '',button_label text not null default 'Leer más',media_type text not null default 'none' check(media_type in('none','image','video')),main_image_url text,main_image_path text,main_image_alt text not null default '',video_url text,subtitle text not null default '',brief_comment text not null default '',development text not null default '',deleted_at timestamptz,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create index if not exists cms_parasha_public_idx on public.cms_parasha(status,display_order) where deleted_at is null;
+create index if not exists cms_parasha_category_idx on public.cms_parasha(category) where deleted_at is null;
+alter table public.cms_parasha enable row level security;alter table public.cms_parasha_categories enable row level security;alter table public.cms_parasha_settings enable row level security;
+drop policy if exists "Public read published parasha" on public.cms_parasha;create policy "Public read published parasha" on public.cms_parasha for select using(status='published' and deleted_at is null);
+drop policy if exists "Public read active parasha categories" on public.cms_parasha_categories;create policy "Public read active parasha categories" on public.cms_parasha_categories for select using(active);
+drop policy if exists "Public read parasha settings" on public.cms_parasha_settings;create policy "Public read parasha settings" on public.cms_parasha_settings for select using(true);
+insert into public.cms_parasha_settings(id) values(true) on conflict(id) do nothing;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('parasha','parasha',true,8388608,array['image/jpeg','image/png','image/webp','image/avif']) on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "Public read parasha media" on storage.objects;create policy "Public read parasha media" on storage.objects for select using(bucket_id='parasha');
+insert into public.cms_site_navigation(item_key,label,href,link_type,visible,nav_order,children,dropdown_enabled)
+select 'parasha','Parashá','/parasha','internal',true,coalesce(max(nav_order),0)+1,'[]'::jsonb,false
+from public.cms_site_navigation
+on conflict(item_key) do nothing;
+commit;

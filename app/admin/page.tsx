@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { isAdminSession } from "../lib/admin-auth";
+import { AdminLogin } from "./admin-login";
+import { adminModules } from "./admin-modules";
+const colors=["from-violet-800 to-purple-600","from-indigo-800 to-violet-600","from-fuchsia-800 to-violet-700","from-sky-800 to-indigo-700","from-amber-700 to-rose-700"];
+export default async function AdminPage(){if(!await isAdminSession())return <AdminLogin/>;return <main className="px-5 py-20 sm:px-8 lg:px-12 lg:py-12"><p className="text-xs font-black uppercase tracking-[.22em] text-violet-700">Panel EFOVI</p><h1 className="mt-2 text-4xl font-black text-violet-950 sm:text-5xl">Administrá tu plataforma</h1><p className="mt-3 text-slate-600">Elegí una sección para gestionar su contenido.</p><div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{adminModules.map((item,i)=><Link key={item.slug} href={`/admin/${item.slug}`} className={`group min-h-44 rounded-3xl bg-gradient-to-br ${colors[i%colors.length]} p-6 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-2xl`}><span className="text-3xl">{item.icon}</span><h2 className="mt-6 text-2xl font-black">{item.label}</h2><p className="mt-2 text-sm text-white/80">Administrar contenido y configuración de {item.label.toLowerCase()}.</p></Link>)}</div></main>}
